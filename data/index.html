@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 Water Meter</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #222;
+      color: #eee;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .card {
+      background-color: #333;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      width: 400px; /* Adjust width as needed */
+    }
+    h2 { /* Style for section headings */
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Home Well Status</h1>
+
+    <div class="card">
+      <h2>Water Meter</h2>
+      <p>Flow rate (GPM): <span id="flowRateGPM">0</span></p>
+      <p>Total volume (gallons): <span id="totalVolumeGallons">0</span></p>
+    </div>
+
+    <div class="card">
+      <h2>Peroxide Pump</h2>
+      <p>Pump Pulses per Gallon: <span id="pumpPulsesPerGallon">0</span></p>
+      <p>Pulse Buffer: <span id="pulseBuffer">0</span></p>
+      <p>Total Pump Pulses: <span id="totalPumpPulses">0</span></p>
+      
+      <label for="newPumpPulsesPerGallon">Set Pump Pulses/Gallon:</label>
+      <input type="number" id="newPumpPulsesPerGallon" value="">
+      <button onclick="updatePumpPulsesPerGallon()">Update</button>
+    </div>
+
+    <div class="card">
+      <h2>ESP32 Status</h2>
+      <p>Magnet Present: <span id="magnetPresent">true</span></p>
+      <p>AGC Value: <span id="agcValue">0</span></p>
+      <p>WiFi Status: <span id="wifiStatus">Disconnected</span></p>
+      <p>Storage Status: <span id="storageStatus">0%</span></p>
+      <p>CPU Usage: <span id="cpuUsage">0%</span></p>
+      <p>Uptime: <span id="uptime">0</span></p>
+    </div>
+  </div>
+
+  <script>
+    function updateData() {
+      fetch('/data')
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById('flowRateGPM').textContent = data.flowRateGPM.toFixed(2);
+          document.getElementById('totalVolumeGallons').textContent = data.totalVolumeGallons.toFixed(2);
+          document.getElementById('pumpPulsesPerGallon').textContent = data.pumpPulsesPerGallon;
+          document.getElementById('pulseBuffer').textContent = data.pulseBuffer;
+          document.getElementById('totalPumpPulses').textContent = data.totalPumpPulses;
+          document.getElementById('magnetPresent').textContent = data.magnetPresent;
+          document.getElementById('agcValue').textContent = data.agcValue;
+          document.getElementById('wifiStatus').textContent = data.wifiStatus;
+          document.getElementById('storageStatus').textContent = data.storageStatus;
+          document.getElementById('cpuUsage').textContent = data.cpuUsage;
+          document.getElementById('uptime').textContent = data.uptime;
+        });
+    }
+
+    // Update data every second
+    setInterval(updateData, 1000);
+
+    // Function to send new pumpPulsesPerGallon value to the ESP32
+    function updatePumpPulsesPerGallon() {
+      const newPumpPulsesPerGallon = document.getElementById('newPumpPulsesPerGallon').value;
+      fetch(`/updatePumpPulsesPerGallon?value=${newPumpPulsesPerGallon}`)
+        .then(response => {
+          if (response.ok) {
+            alert('Pump Pulses per Gallon updated!');
+          } else {
+            alert('Failed to update Pump Pulses per Gallon.');
+          }
+        });
+    }
+  </script>
+</body>
+</html>
