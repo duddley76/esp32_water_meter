@@ -2,6 +2,7 @@
 #include <WiFi.h>
 #include <ArduinoOTA.h>
 #include <WiFiClient.h>
+#include <EEPROM.h>
 #include "SPIFFS.h"
 #include "config.h"        // Define your configuration constants here
 #include "encoder.h"
